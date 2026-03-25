@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI IDE — Complete .md File System for Senior Engineers</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3d;
+    --accent: #7c6af7;
+    --accent2: #e85c7a;
+    --accent3: #3ecfcf;
+    --accent4: #f0a050;
+    --text: #e8e8f0;
+    --muted: #8888a8;
+    --tag-bg: #1e1e30;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .hero {
+    background: linear-gradient(135deg, #0d0d1a 0%, #12102a 50%, #0a1020 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 56px 48px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -80px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(124,106,247,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 30%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(232,92,122,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(124,106,247,0.15);
+    border: 1px solid rgba(124,106,247,0.3);
+    color: #a090ff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 14px;
+    letter-spacing: -1px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    color: var(--muted);
+    max-width: 640px;
+    font-size: 15px;
+    line-height: 1.7;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 400;
+  }
+
+  /* STRUCTURE OVERVIEW */
+  .structure-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 48px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .structure-bar span { color: var(--accent3); }
+  .structure-bar .dim { color: #444460; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    padding: 24px 48px 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 10px 20px;
+    border-radius: 8px 8px 0 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-bottom: none;
+    transition: all 0.2s;
+    white-space: nowrap;
+    color: var(--muted);
+    background: transparent;
+  }
+  .tab:hover { color: var(--text); background: var(--surface); }
+  .tab.active {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--accent);
+  }
+
+  /* CONTENT */
+  .content { padding: 40px 48px; max-width: 1400px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SECTION HEADER */
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 24px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(124,106,247,0.12);
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-accent, var(--accent));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .card:hover::before { opacity: 1; }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .card-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    background: var(--icon-bg, rgba(124,106,247,0.15));
+  }
+  .card-filename {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent3);
+    margin-bottom: 3px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .card-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tag {
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .tag.hot { background: rgba(232,92,122,0.12); border-color: rgba(232,92,122,0.3); color: #e85c7a; }
+  .tag.core { background: rgba(124,106,247,0.12); border-color: rgba(124,106,247,0.3); color: #a090ff; }
+  .tag.scale { background: rgba(62,207,207,0.10); border-color: rgba(62,207,207,0.25); color: #3ecfcf; }
+  .tag.optional { background: rgba(240,160,80,0.10); border-color: rgba(240,160,80,0.25); color: #f0a050; }
+
+  /* PRIORITY BADGES */
+  .priority {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 8px;
+  }
+  .priority.must { background: rgba(232,92,122,0.15); color: #e85c7a; }
+  .priority.should { background: rgba(124,106,247,0.15); color: #a090ff; }
+  .priority.nice { background: rgba(240,160,80,0.15); color: #f0a050; }
+  .priority.bigproject { background: rgba(62,207,207,0.15); color: #3ecfcf; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #0d0d15;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-bottom: 24px;
+    overflow-x: auto;
+  }
+  .code-block .c-dim { color: #444466; }
+  .code-block .c-file { color: var(--accent3); }
+  .code-block .c-comment { color: #5566aa; }
+  .code-block .c-accent { color: var(--accent); }
+  .code-block .c-green { color: #5ec47e; }
+
+  /* TREE VIEW */
+  .tree {
+    background: #0d0d15;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 2;
+    margin-bottom: 32px;
+  }
+  .tree .folder { color: var(--accent4); font-weight: 600; }
+  .tree .file { color: var(--accent3); }
+  .tree .cm { color: #5566aa; font-style: italic; }
+  .tree .hot-file { color: #e85c7a; font-weight: 600; }
+  .tree .important { color: #a090ff; }
+
+  /* COMPARISON TABLE */
+  .table-wrap { overflow-x: auto; margin-bottom: 40px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    background: var(--surface2);
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    border-bottom: 2px solid var(--border);
+  }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text);
+  }
+  tr:hover td { background: var(--surface); }
+  .mono { font-family: 'JetBrains Mono', monospace; color: var(--accent3); font-size: 12px; }
+  .check { color: #5ec47e; font-weight: 700; }
+  .cross { color: #666; }
+
+  /* CALLOUT */
+  .callout {
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    border: 1px solid;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .callout.info { background: rgba(124,106,247,0.07); border-color: rgba(124,106,247,0.2); color: #c0b8ff; }
+  .callout.tip { background: rgba(62,207,207,0.07); border-color: rgba(62,207,207,0.2); color: #9ee8e8; }
+  .callout.warn { background: rgba(240,160,80,0.07); border-color: rgba(240,160,80,0.2); color: #f0c080; }
+  .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 40px 0;
+  }
+
+  /* SNIPPET */
+  .snippet-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+
+  h2.section-title {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  h2.section-title span { color: var(--accent); }
+
+  .subtitle-text {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 32px;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 768px) {
+    .hero, .content, .tabs { padding-left: 20px; padding-right: 20px; }
+    .structure-bar { padding-left: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">AI IDE Reference 2025–2026</div>
+  <h1>The Complete <span>.md File System</span><br>for Senior Engineers</h1>
+  <p>Every markdown context file used in Cursor, Windsurf, Claude Code &amp; modern AI IDEs — with descriptions, use-cases, and when to create each one.</p>
+</div>
+
+<div class="structure-bar">
+  your-project/ &nbsp;
+  <span>CLAUDE.md</span> &nbsp;<span class="dim">·</span>&nbsp;
+  <span>AGENTS.md</span> &nbsp;<span class="dim">·</span>&nbsp;
+  <span>.cursor/rules/*.mdc</span> &nbsp;<span class="dim">·</span>&nbsp;
+  .claude/rules/ &nbsp;<span class="dim">·</span>&nbsp;
+  docs/ &nbsp;<span class="dim">→</span>&nbsp;
+  <span>prd.md · arch.md · security.md · api.md · testing.md · performance.md · scaling.md · …</span>
+</div>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" onclick="switchTab('overview')">📋 Overview</div>
+  <div class="tab" onclick="switchTab('core')">⚡ Core Files</div>
+  <div class="tab" onclick="switchTab('frontend')">🎨 Frontend</div>
+  <div class="tab" onclick="switchTab('backend')">⚙️ Backend</div>
+  <div class="tab" onclick="switchTab('bigproject')">🏗️ Big Projects</div>
+  <div class="tab" onclick="switchTab('structure')">🗂️ File Structure</div>
+</div>
+
+<div class="content">
+
+  <!-- ===================== OVERVIEW ===================== -->
+  <div class="panel active" id="panel-overview">
+    <h2 class="section-title">What You Already Have vs. <span>What's Missing</span></h2>
+    <p class="subtitle-text">You have: skills.md · workexp.md · security.md · prd.md — here's the full picture.</p>
+
+    <div class="callout info">
+      <span class="callout-icon">💡</span>
+      <div>The community convention (2025–2026) is: keep <strong>CLAUDE.md / AGENTS.md</strong> as the master entry point, then <code>@import</code> focused files. Think of each .md as a specialist briefing doc — the AI reads what's relevant to the task at hand.</div>
+    </div>
+
+    <div class="section-label">The Full Map — All MD Files Senior Engineers Use</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Purpose (one line)</th>
+            <th>Priority</th>
+            <th>You Have It?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">CLAUDE.md / AGENTS.md</td><td>Master entry point — project overview, stack, commands, imports</td><td><span class="priority must">MUST</span></td><td class="check">✓ (build this)</td></tr>
+          <tr><td class="mono">prd.md</td><td>Product Requirements — what the product does, user flows</td><td><span class="priority must">MUST</span></td><td class="check">✓ Have it</td></tr>
+          <tr><td class="mono">security.md</td><td>Auth, secrets handling, OWASP rules, input validation</td><td><span class="priority must">MUST</span></td><td class="check">✓ Have it</td></tr>
+          <tr><td class="mono">arch.md / architecture.md</td><td>System architecture — layers, service boundaries, data flow</td><td><span class="priority must">MUST</span></td><td class="cross">✗ Missing</td></tr>
+          <tr><td class="mono">api.md</td><td>API contracts, versioning, response formats, error codes</td><td><span class="priority must">MUST</span></td><td class="cross">✗ Missing</td></tr>
+          <tr><td class="mono">testing.md</td><td>Testing strategy — unit, integration, e2e, coverage rules</td><td><span class="priority must">MUST</span></td><td class="cross">✗ Missing</td></tr>
+          <tr><td class="mono">code-style.md</td><td>Naming conventions, patterns to use/avoid, linting rules</td><td><span class="priority should">SHOULD</span></td><td class="cross">✗ Missing</td></tr>
+          <tr><td class="mono">database.md</td><td>Schema design, migration rules, query patterns, indexing</td><td><span class="priority should">SHOULD</span></td><td class="cross">✗ Missing</td></tr>
+          <tr><td class="mono">frontend.md</td><td>Component rules, performance checklist, accessibility, a11y</td><td><span class="priority should">SHOULD</span></td><td class="cross">✗ Missing</td></tr>
+          <tr><td class="mono">performance.md</td><td>Frontend + backend optimization patterns, caching, CDN</td><td><span class="priority should">SHOULD</span></td><td class="cross">✗ Missing</td></tr>
+          <tr><td class="mono">error-handling.md</td><td>Error response format, logging standards, retry logic</td><td><span class="priority should">SHOULD</span></td><td class="cross">✗ Missing</td></tr>
+          <tr><td class="mono">scaling.md</td><td>Horizontal/vertical scaling, load balancing, auto-scaling rules</td><td><span class="priority bigproject">BIG PROJECT</span></td><td class="cross">✗ Missing</td></tr>
+          <tr><td class="mono">rate-limiting.md</td><td>Rate limit strategy, throttling tiers, API quotas</td><td><span class="priority bigproject">BIG PROJECT</span></td><td class="cross">✗ Missing</td></tr>
+          <tr><td class="mono">concurrency.md</td><td>Thread safety, async patterns, race condition prevention</td><td><span class="priority bigproject">BIG PROJECT</span></td><td class="cross">✗ Missing</td></tr>
+          <tr><td class="mono">infra.md</td><td>Docker, CI/CD pipeline, env vars, deployment targets</td><td><span class="priority should">SHOULD</span></td><td class="cross">✗ Missing</td></tr>
+          <tr><td class="mono">monitoring.md</td><td>Logging, metrics, alerting, observability stack</td><td><span class="priority bigproject">BIG PROJECT</span></td><td class="cross">✗ Missing</td></tr>
+          <tr><td class="mono">skills.md</td><td>Personal/team skill registry (Claude Code skills format)</td><td><span class="priority nice">NICE</span></td><td class="check">✓ Have it</td></tr>
+          <tr><td class="mono">workexp.md</td><td>Engineer background &amp; domain context</td><td><span class="priority nice">NICE</span></td><td class="check">✓ Have it</td></tr>
+          <tr><td class="mono">requirements.md</td><td>Spec-driven dev — acceptance criteria, constraints, tasks</td><td><span class="priority nice">NICE</span></td><td class="cross">✗ Optional</td></tr>
+          <tr><td class="mono">tasks.md</td><td>Kiro/spec-driven: current sprint tasks &amp; agent work items</td><td><span class="priority nice">NICE</span></td><td class="cross">✗ Optional</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">🔑</span>
+      <div><strong>Key insight from the community:</strong> <code>AGENTS.md</code> (mid-2025 standard) is tool-agnostic — it works across Cursor, Windsurf, Claude Code, GitHub Copilot, and Gemini CLI. If you use multiple AI IDEs, make AGENTS.md your root and let tool-specific files (<code>CLAUDE.md</code>, <code>.cursor/rules/</code>) override it.</div>
+    </div>
+  </div>
+
+  <!-- ===================== CORE FILES ===================== -->
+  <div class="panel" id="panel-core">
+    <h2 class="section-title">Core Files — <span>Every Project Needs These</span></h2>
+    <p class="subtitle-text">These are non-negotiable. Without them, the AI doesn't know your stack, your conventions, or how to run your project.</p>
+
+    <div class="cards-grid">
+
+      <div class="card" style="--card-accent: #e85c7a;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(232,92,122,0.15);">🧠</div>
+          <div>
+            <div class="card-filename">CLAUDE.md / AGENTS.md</div>
+            <div class="card-title">Master Context File</div>
+          </div>
+        </div>
+        <div class="card-desc">The AI reads this at the start of <em>every</em> session. It's your project's brain — stack, structure, commands, imports. Think of onboarding a senior dev on day one. Keep it lean (under 200 lines) and import detail files with <code>@path/to/file.md</code>.</div>
+        <div class="card-tags">
+          <span class="tag hot">MUST HAVE</span>
+          <span class="tag core">Cursor · Windsurf · Claude Code</span>
+        </div>
+        <div class="priority must">● Must Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #7c6af7;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(124,106,247,0.15);">📐</div>
+          <div>
+            <div class="card-filename">arch.md / architecture.md</div>
+            <div class="card-title">System Architecture</div>
+          </div>
+        </div>
+        <div class="card-desc">Defines your system's layers, service boundaries, data flow, and the "why" behind architectural decisions. Without this, AI agents make architecture choices that conflict with your design. Include: monolith/microservice/monorepo, data store rationale, inter-service communication, patterns used (CQRS, event-driven, etc).</div>
+        <div class="card-tags">
+          <span class="tag hot">MUST HAVE</span>
+          <span class="tag core">Backend</span>
+        </div>
+        <div class="priority must">● Must Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #3ecfcf;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(62,207,207,0.12);">🔌</div>
+          <div>
+            <div class="card-filename">api.md</div>
+            <div class="card-title">API Contracts & Standards</div>
+          </div>
+        </div>
+        <div class="card-desc">Documents API design rules — RESTful conventions, response envelope format, error codes, versioning strategy, auth headers, pagination pattern. Prevents the AI from generating inconsistent API responses across endpoints.</div>
+        <div class="card-tags">
+          <span class="tag hot">MUST HAVE</span>
+          <span class="tag core">REST · GraphQL · tRPC</span>
+        </div>
+        <div class="priority must">● Must Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #5ec47e;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(94,196,126,0.12);">🧪</div>
+          <div>
+            <div class="card-filename">testing.md</div>
+            <div class="card-title">Testing Strategy</div>
+          </div>
+        </div>
+        <div class="card-desc">Defines what to test, how to test it, and minimum coverage thresholds. Unit vs integration vs e2e boundaries. Which frameworks to use (Jest, Vitest, Playwright, Pytest). Mocking strategy. Tells AI when to write tests and what level of coverage is expected.</div>
+        <div class="card-tags">
+          <span class="tag hot">MUST HAVE</span>
+          <span class="tag core">Jest · Playwright · Pytest</span>
+        </div>
+        <div class="priority must">● Must Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #f0a050;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(240,160,80,0.12);">✍️</div>
+          <div>
+            <div class="card-filename">code-style.md</div>
+            <div class="card-title">Code Conventions</div>
+          </div>
+        </div>
+        <div class="card-desc">Naming patterns (camelCase vs snake_case), import order, patterns to use AND avoid, file/folder naming, comment style. Explicitly list anti-patterns — "don't use boolean props", "no default exports", "no any types". The AI needs explicit don'ts as much as dos.</div>
+        <div class="card-tags">
+          <span class="tag core">TypeScript · Python · Go</span>
+        </div>
+        <div class="priority should">● Should Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #e85c7a;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(232,92,122,0.12);">🛡️</div>
+          <div>
+            <div class="card-filename">security.md</div>
+            <div class="card-title">Security Standards</div>
+          </div>
+        </div>
+        <div class="card-desc">Auth/authz patterns, secrets management rules, input validation, OWASP checklist reminders, SQL injection prevention, CORS policy. Critical — the AI will generate insecure code by default without explicit security rules. You already have this one ✓</div>
+        <div class="card-tags">
+          <span class="tag hot">MUST HAVE</span>
+          <span class="tag core">OWASP · OAuth · JWT</span>
+        </div>
+        <div class="priority must">● Must Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #a090ff;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(160,144,255,0.12);">🗄️</div>
+          <div>
+            <div class="card-filename">database.md</div>
+            <div class="card-title">Database Rules</div>
+          </div>
+        </div>
+        <div class="card-desc">Schema design conventions, migration workflow (never drop columns!), query patterns, ORM vs raw SQL policy, indexing rules, connection pooling config, soft delete patterns, multi-tenancy isolation. Stops AI from generating naive N+1 queries or dangerous migrations.</div>
+        <div class="card-tags">
+          <span class="tag core">Postgres · MySQL · MongoDB</span>
+        </div>
+        <div class="priority should">● Should Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #f0a050;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(240,160,80,0.12);">⚠️</div>
+          <div>
+            <div class="card-filename">error-handling.md</div>
+            <div class="card-title">Error & Logging Standards</div>
+          </div>
+        </div>
+        <div class="card-desc">Standard error response shapes, HTTP status code mapping, log levels and format, structured logging (JSON), where NOT to log (e.g. PII), retry/backoff logic, circuit breaker patterns. Without this, every dev (and AI) invents their own error format.</div>
+        <div class="card-tags">
+          <span class="tag core">Logging · Sentry · OpenTelemetry</span>
+        </div>
+        <div class="priority should">● Should Have</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== FRONTEND ===================== -->
+  <div class="panel" id="panel-frontend">
+    <h2 class="section-title">Frontend — <span>Performance, Standards & Components</span></h2>
+    <p class="subtitle-text">These files give the AI the context to write optimized, accessible, production-grade UI code.</p>
+
+    <div class="cards-grid">
+
+      <div class="card" style="--card-accent: #7c6af7;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(124,106,247,0.15);">🎨</div>
+          <div>
+            <div class="card-filename">frontend.md</div>
+            <div class="card-title">Frontend Architecture & Rules</div>
+          </div>
+        </div>
+        <div class="card-desc">Component structure, folder hierarchy, state management pattern (Redux / Zustand / Context), routing conventions, form handling, data fetching pattern (React Query / SWR / tRPC), accessibility requirements (WCAG level), and browser support targets.</div>
+        <div class="card-tags">
+          <span class="tag hot">MUST HAVE</span>
+          <span class="tag core">React · Next.js · Vue</span>
+        </div>
+        <div class="priority must">● Must Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #3ecfcf;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(62,207,207,0.12);">⚡</div>
+          <div>
+            <div class="card-filename">performance.md</div>
+            <div class="card-title">Performance Optimization</div>
+          </div>
+        </div>
+        <div class="card-desc">Code splitting rules (React.lazy + Suspense), bundle analyzer workflow, image optimization (WebP, responsive images, lazy loading via IntersectionObserver), service worker caching, Core Web Vitals targets (LCP, CLS, FID), prefetch/preload strategies, memoization rules (when to use React.memo vs useMemo).</div>
+        <div class="card-tags">
+          <span class="tag hot">IMPORTANT</span>
+          <span class="tag scale">Web Vitals · Bundle · Cache</span>
+        </div>
+        <div class="priority should">● Should Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #e85c7a;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(232,92,122,0.12);">♿</div>
+          <div>
+            <div class="card-filename">accessibility.md</div>
+            <div class="card-title">Accessibility Standards</div>
+          </div>
+        </div>
+        <div class="card-desc">WCAG 2.1/2.2 compliance level (AA or AAA), ARIA usage rules, keyboard nav requirements, focus management, color contrast minimums, screen reader testing checklist. AI generates inaccessible code by default — this file enforces standards automatically.</div>
+        <div class="card-tags">
+          <span class="tag core">WCAG · ARIA · a11y</span>
+        </div>
+        <div class="priority should">● Should Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #f0a050;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(240,160,80,0.12);">🖌️</div>
+          <div>
+            <div class="card-filename">design-system.md</div>
+            <div class="card-title">Design System & Tokens</div>
+          </div>
+        </div>
+        <div class="card-desc">Design token references (color palette, spacing scale, typography ramp), which component library to use (shadcn/ui, MUI, Radix), customization rules, Figma file link. Prevents AI from hardcoding hex values or inventing inconsistent spacing.</div>
+        <div class="card-tags">
+          <span class="tag core">Tailwind · shadcn · Figma</span>
+        </div>
+        <div class="priority nice">● Nice to Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #5ec47e;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(94,196,126,0.12);">📦</div>
+          <div>
+            <div class="card-filename">state-management.md</div>
+            <div class="card-title">State Management Rules</div>
+          </div>
+        </div>
+        <div class="card-desc">When to use local state vs server state vs global state. Zustand slice patterns, React Query stale-time config, optimistic updates policy, cache invalidation strategy. Critical for large apps where the AI will otherwise scatter state logic inconsistently.</div>
+        <div class="card-tags">
+          <span class="tag scale">Zustand · React Query · Redux</span>
+        </div>
+        <div class="priority should">● Should Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #a090ff;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(160,144,255,0.12);">📋</div>
+          <div>
+            <div class="card-filename">forms.md</div>
+            <div class="card-title">Forms & Validation</div>
+          </div>
+        </div>
+        <div class="card-desc">Form library standard (React Hook Form, Formik), validation schema approach (Zod, Yup), error display patterns, async validation handling, file upload rules, form submit UX requirements. Stops AI from creating inconsistent form patterns across the app.</div>
+        <div class="card-tags">
+          <span class="tag core">Zod · React Hook Form</span>
+        </div>
+        <div class="priority nice">● Nice to Have</div>
+      </div>
+
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚡</span>
+      <div><strong>Frontend performance checklist to include in performance.md:</strong> Route-based code splitting · Lazy load below-fold images · WebP with fallback · Service worker for static assets · Bundle size budget (e.g. &lt;200kb initial JS) · No layout shifts (CLS &lt; 0.1) · React.memo only for expensive pure components · Avoid unnecessary re-renders with useCallback/useMemo correctly.</div>
+    </div>
+  </div>
+
+  <!-- ===================== BACKEND ===================== -->
+  <div class="panel" id="panel-backend">
+    <h2 class="section-title">Backend — <span>Architecture, Scaling & Reliability</span></h2>
+    <p class="subtitle-text">For APIs and server-side work — from basic CRUD to distributed systems.</p>
+
+    <div class="cards-grid">
+
+      <div class="card" style="--card-accent: #e85c7a;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(232,92,122,0.12);">🚦</div>
+          <div>
+            <div class="card-filename">rate-limiting.md</div>
+            <div class="card-title">Rate Limiting & Throttling</div>
+          </div>
+        </div>
+        <div class="card-desc">Rate limit algorithm (sliding window vs token bucket vs fixed window), tiers per auth level (anon/free/pro/enterprise), Redis-backed implementation, response headers to include (X-RateLimit-Remaining), burst handling, IP vs user-based limiting, bypass rules for internal services.</div>
+        <div class="card-tags">
+          <span class="tag scale">Redis · Token Bucket · API</span>
+          <span class="tag hot">IMPORTANT</span>
+        </div>
+        <div class="priority bigproject">● Big Project</div>
+      </div>
+
+      <div class="card" style="--card-accent: #3ecfcf;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(62,207,207,0.12);">⚙️</div>
+          <div>
+            <div class="card-filename">concurrency.md</div>
+            <div class="card-title">Concurrency & Async Patterns</div>
+          </div>
+        </div>
+        <div class="card-desc">Thread safety rules, async/await patterns, worker pool sizing, queue-based task processing, preventing race conditions (optimistic locking vs pessimistic locking vs DB-level locks), background job patterns (BullMQ, Celery, Sidekiq), deadlock prevention strategies.</div>
+        <div class="card-tags">
+          <span class="tag scale">BullMQ · Celery · Worker Pools</span>
+        </div>
+        <div class="priority bigproject">● Big Project</div>
+      </div>
+
+      <div class="card" style="--card-accent: #7c6af7;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(124,106,247,0.12);">📈</div>
+          <div>
+            <div class="card-filename">scaling.md</div>
+            <div class="card-title">Scaling Architecture</div>
+          </div>
+        </div>
+        <div class="card-desc">Horizontal vs vertical scaling decisions, load balancer config, stateless service requirements (no server-side session), database read replica routing, CDN layer, auto-scaling triggers and thresholds, connection pool limits per instance, caching hierarchy (L1 in-memory → L2 Redis → L3 DB).</div>
+        <div class="card-tags">
+          <span class="tag scale">Kubernetes · Redis · Load Balancer</span>
+        </div>
+        <div class="priority bigproject">● Big Project</div>
+      </div>
+
+      <div class="card" style="--card-accent: #f0a050;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(240,160,80,0.12);">🔄</div>
+          <div>
+            <div class="card-filename">caching.md</div>
+            <div class="card-title">Caching Strategy</div>
+          </div>
+        </div>
+        <div class="card-desc">What to cache and for how long, cache key naming convention, Redis data structure choices (Hash vs String vs Sorted Set), cache invalidation patterns (write-through vs cache-aside), TTL policies per data type, cache stampede prevention, Gzip/Brotli for API responses, HTTP caching headers.</div>
+        <div class="card-tags">
+          <span class="tag scale">Redis · CDN · HTTP Cache</span>
+        </div>
+        <div class="priority should">● Should Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #5ec47e;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(94,196,126,0.12);">📨</div>
+          <div>
+            <div class="card-filename">messaging.md</div>
+            <div class="card-title">Event & Message Patterns</div>
+          </div>
+        </div>
+        <div class="card-desc">Event-driven vs request-driven communication rules, message broker setup (Kafka / RabbitMQ / SQS), event naming conventions, idempotency requirements, dead-letter queue handling, saga pattern for distributed transactions, event schema versioning.</div>
+        <div class="card-tags">
+          <span class="tag scale">Kafka · RabbitMQ · SQS</span>
+        </div>
+        <div class="priority bigproject">● Big Project</div>
+      </div>
+
+      <div class="card" style="--card-accent: #a090ff;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(160,144,255,0.12);">🔍</div>
+          <div>
+            <div class="card-filename">monitoring.md</div>
+            <div class="card-title">Observability & Monitoring</div>
+          </div>
+        </div>
+        <div class="card-desc">Structured logging format (JSON, log levels), distributed tracing (OpenTelemetry), metrics to track (p50/p95/p99 latency, error rate, queue depth), alerting thresholds, health check endpoint spec, dashboard conventions, what NOT to log (PII, secrets).</div>
+        <div class="card-tags">
+          <span class="tag scale">OpenTelemetry · Datadog · Grafana</span>
+        </div>
+        <div class="priority bigproject">● Big Project</div>
+      </div>
+
+      <div class="card" style="--card-accent: #e85c7a;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(232,92,122,0.12);">🔁</div>
+          <div>
+            <div class="card-filename">resilience.md</div>
+            <div class="card-title">Resilience & Fault Tolerance</div>
+          </div>
+        </div>
+        <div class="card-desc">Circuit breaker config (Hystrix / resilience4j patterns), retry policies (exponential backoff + jitter), timeout standards per service call type, graceful degradation rules, fallback response patterns, bulkhead pattern for isolating failures between services.</div>
+        <div class="card-tags">
+          <span class="tag scale">Circuit Breaker · Retry · Timeout</span>
+        </div>
+        <div class="priority bigproject">● Big Project</div>
+      </div>
+
+      <div class="card" style="--card-accent: #3ecfcf;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(62,207,207,0.12);">🚀</div>
+          <div>
+            <div class="card-filename">infra.md</div>
+            <div class="card-title">Infrastructure & Deployment</div>
+          </div>
+        </div>
+        <div class="card-desc">Docker image build rules, CI/CD pipeline stages, environment variable naming convention, feature flag system, blue-green vs canary deployment strategy, rollback procedure, secrets manager integration (AWS Secrets Manager / Vault), container resource limits.</div>
+        <div class="card-tags">
+          <span class="tag core">Docker · GitHub Actions · K8s</span>
+        </div>
+        <div class="priority should">● Should Have</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== BIG PROJECTS ===================== -->
+  <div class="panel" id="panel-bigproject">
+    <h2 class="section-title">Big Projects — <span>Advanced Context Files</span></h2>
+    <p class="subtitle-text">For production systems at scale — microservices, high-traffic APIs, or multi-team monorepos.</p>
+
+    <div class="callout info">
+      <span class="callout-icon">🏗️</span>
+      <div>These files matter when you have: 3+ services communicating, 50k+ daily active users, multiple teams touching the codebase, or SLA requirements. For a solo side project, skip most of these — they add complexity before you need it.</div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card" style="--card-accent: #7c6af7;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(124,106,247,0.12);">🧩</div>
+          <div>
+            <div class="card-filename">microservices.md</div>
+            <div class="card-title">Microservice Contracts</div>
+          </div>
+        </div>
+        <div class="card-desc">Service ownership map, inter-service auth (mTLS / internal JWT), service discovery approach, API gateway routing rules, shared library governance, contract testing requirements (Pact), service mesh configuration.</div>
+        <div class="card-tags"><span class="tag scale">Service Mesh · mTLS · Pact</span></div>
+        <div class="priority bigproject">● Big Project</div>
+      </div>
+
+      <div class="card" style="--card-accent: #3ecfcf;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(62,207,207,0.12);">🏢</div>
+          <div>
+            <div class="card-filename">multi-tenancy.md</div>
+            <div class="card-title">Multi-Tenancy Architecture</div>
+          </div>
+        </div>
+        <div class="card-desc">Tenant isolation strategy (row-level security vs schema-per-tenant vs DB-per-tenant), tenant context propagation through request chain, data leakage prevention rules, tenant-specific rate limiting, onboarding/offboarding data flows.</div>
+        <div class="card-tags"><span class="tag scale">RLS · SaaS · Isolation</span></div>
+        <div class="priority bigproject">● Big Project</div>
+      </div>
+
+      <div class="card" style="--card-accent: #e85c7a;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(232,92,122,0.12);">🔐</div>
+          <div>
+            <div class="card-filename">auth.md</div>
+            <div class="card-title">Auth Deep Dive</div>
+          </div>
+        </div>
+        <div class="card-desc">Separate from general security.md. JWT structure, refresh token rotation policy, session management, RBAC/ABAC permission model, OAuth provider flow, API key management, service account patterns, token revocation strategy.</div>
+        <div class="card-tags"><span class="tag hot">IMPORTANT</span><span class="tag core">JWT · OAuth2 · RBAC</span></div>
+        <div class="priority should">● Should Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #f0a050;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(240,160,80,0.12);">🌐</div>
+          <div>
+            <div class="card-filename">i18n.md</div>
+            <div class="card-title">Internationalization</div>
+          </div>
+        </div>
+        <div class="card-desc">Locale detection strategy, translation key naming convention (dot-notation vs flat), date/currency/number formatting rules, RTL language support checklist, translation workflow (Crowdin / Lokalise), missing key fallback behavior.</div>
+        <div class="card-tags"><span class="tag core">i18next · Crowdin · RTL</span></div>
+        <div class="priority nice">● Nice to Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #5ec47e;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(94,196,126,0.12);">📊</div>
+          <div>
+            <div class="card-filename">data-pipeline.md</div>
+            <div class="card-title">Data Pipeline & Analytics</div>
+          </div>
+        </div>
+        <div class="card-desc">ETL patterns, data lake vs warehouse strategy, event tracking schema (Segment, Amplitude), analytics query patterns, data retention policies, PII anonymization pipeline, streaming vs batch processing decision rules.</div>
+        <div class="card-tags"><span class="tag scale">dbt · Kafka · Snowflake</span></div>
+        <div class="priority nice">● Nice to Have</div>
+      </div>
+
+      <div class="card" style="--card-accent: #a090ff;">
+        <div class="card-top">
+          <div class="card-icon" style="--icon-bg: rgba(160,144,255,0.12);">🤝</div>
+          <div>
+            <div class="card-filename">git-workflow.md</div>
+            <div class="card-title">Git & PR Conventions</div>
+          </div>
+        </div>
+        <div class="card-desc">Branch naming (feature/ticket-slug), commit message format (Conventional Commits), PR template, required reviewers, CI checks that must pass, merge strategy (squash vs merge vs rebase), release tagging convention.</div>
+        <div class="card-tags"><span class="tag core">Conventional Commits · PR</span></div>
+        <div class="priority should">● Should Have</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FILE STRUCTURE ===================== -->
+  <div class="panel" id="panel-structure">
+    <h2 class="section-title">Recommended <span>File Structure</span></h2>
+    <p class="subtitle-text">How senior engineers organize their .md context files in 2025–2026.</p>
+
+    <div class="section-label">Claude Code / AGENTS.md Standard (works with all AI IDEs)</div>
+    <div class="tree">
+      <div><span class="folder">your-project/</span></div>
+      <div>├── <span class="hot-file">CLAUDE.md</span> <span class="cm"># Master file — loads EVERYTHING below via @imports</span></div>
+      <div>├── <span class="hot-file">AGENTS.md</span> <span class="cm"># Cross-tool alias (Cursor, Windsurf, Copilot, Gemini)</span></div>
+      <div>│</div>
+      <div>├── <span class="folder">.claude/</span></div>
+      <div>│   ├── settings.json <span class="cm"># Permissions, model, hooks</span></div>
+      <div>│   └── <span class="folder">rules/</span> <span class="cm"># Scoped rules — only loaded when relevant</span></div>
+      <div>│       ├── <span class="file">api-rules.md</span></div>
+      <div>│       ├── <span class="file">testing-rules.md</span></div>
+      <div>│       └── <span class="file">security-rules.md</span></div>
+      <div>│</div>
+      <div>├── <span class="folder">.cursor/</span></div>
+      <div>│   └── <span class="folder">rules/</span></div>
+      <div>│       ├── <span class="file">frontend.mdc</span> <span class="cm"># Activates on *.tsx, *.css files</span></div>
+      <div>│       ├── <span class="file">backend.mdc</span> <span class="cm"># Activates on /api/, /services/ paths</span></div>
+      <div>│       └── <span class="file">testing.mdc</span> <span class="cm"># Activates on *.test.*, *.spec.*</span></div>
+      <div>│</div>
+      <div>├── <span class="folder">docs/</span> <span class="cm"># All detail files — imported by CLAUDE.md</span></div>
+      <div>│   ├── <span class="important">arch.md</span> <span class="cm"># System architecture</span></div>
+      <div>│   ├── <span class="important">api.md</span> <span class="cm"># API contracts</span></div>
+      <div>│   ├── <span class="important">database.md</span> <span class="cm"># DB rules</span></div>
+      <div>│   ├── <span class="important">security.md</span> <span class="cm"># ✓ You have this</span></div>
+      <div>│   ├── <span class="important">testing.md</span> <span class="cm"># Testing strategy</span></div>
+      <div>│   ├── <span class="important">performance.md</span> <span class="cm"># Frontend + backend perf</span></div>
+      <div>│   ├── <span class="important">code-style.md</span> <span class="cm"># Conventions & anti-patterns</span></div>
+      <div>│   ├── <span class="important">infra.md</span> <span class="cm"># Docker, CI/CD, deploy</span></div>
+      <div>│   ├── <span class="important">error-handling.md</span> <span class="cm"># Errors, logging, retry</span></div>
+      <div>│   ├── <span class="file">frontend.md</span> <span class="cm"># Component rules, a11y</span></div>
+      <div>│   ├── <span class="file">auth.md</span> <span class="cm"># Auth deep dive</span></div>
+      <div>│   ├── <span class="file">caching.md</span> <span class="cm"># Cache strategy</span></div>
+      <div>│   ├── <span class="file">scaling.md</span> <span class="cm"># ← Big project</span></div>
+      <div>│   ├── <span class="file">rate-limiting.md</span> <span class="cm"># ← Big project</span></div>
+      <div>│   ├── <span class="file">concurrency.md</span> <span class="cm"># ← Big project</span></div>
+      <div>│   ├── <span class="file">monitoring.md</span> <span class="cm"># ← Big project</span></div>
+      <div>│   └── <span class="file">resilience.md</span> <span class="cm"># ← Big project</span></div>
+      <div>│</div>
+      <div>├── <span class="hot-file">prd.md</span> <span class="cm"># ✓ You have this — Product Requirements</span></div>
+      <div>├── <span class="file">requirements.md</span> <span class="cm"># Spec-driven: acceptance criteria + tasks</span></div>
+      <div>└── <span class="file">tasks.md</span> <span class="cm"># Current sprint agent work items</span></div>
+    </div>
+
+    <div class="section-label">What goes inside CLAUDE.md (the glue file)</div>
+    <div class="code-block">
+<span class="c-comment"># Project: YourAppName</span>
+<span class="c-comment">## Stack</span>
+Next.js 14 · TypeScript · PostgreSQL · Redis · Docker
+
+<span class="c-comment">## Commands</span>
+<span class="c-accent">npm run dev</span>      <span class="c-comment"># Dev server localhost:3000</span>
+<span class="c-accent">npm run test</span>     <span class="c-comment"># Jest unit tests</span>
+<span class="c-accent">npm run test:e2e</span> <span class="c-comment"># Playwright</span>
+<span class="c-accent">npm run db:migrate</span> <span class="c-comment"># Prisma migrations</span>
+
+<span class="c-comment">## Architecture</span>
+/app — Next.js App Router pages
+/components/ui — Reusable components (shadcn/ui)
+/lib — Utilities and shared logic
+/server — Server actions and API routes
+/prisma — DB schema + migrations
+
+<span class="c-comment">## Context Files (loaded by @import)</span>
+<span class="c-green">@docs/arch.md</span>         <span class="c-comment"># System architecture</span>
+<span class="c-green">@docs/api.md</span>          <span class="c-comment"># API contracts</span>
+<span class="c-green">@docs/security.md</span>     <span class="c-comment"># Security rules</span>
+<span class="c-green">@docs/code-style.md</span>   <span class="c-comment"># Conventions</span>
+<span class="c-green">@docs/testing.md</span>      <span class="c-comment"># Testing strategy</span>
+<span class="c-green">@docs/database.md</span>     <span class="c-comment"># DB rules</span>
+
+<span class="c-comment">## Critical Rules</span>
+- NEVER commit .env files
+- NEVER use `any` TypeScript type
+- ALWAYS write tests for new API routes
+- Auth: see @docs/security.md — JWT validation required
+    </div>
+
+    <div class="callout tip">
+      <span class="callout-icon">🎯</span>
+      <div><strong>Pro tip:</strong> Start with just CLAUDE.md + arch.md + api.md + security.md + testing.md. Run with it for 2–4 weeks. Then add files as you notice the AI making wrong assumptions about specific areas (performance, caching, etc). Don't pre-optimize — add files when the AI keeps getting something wrong.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
